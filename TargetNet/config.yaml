@@ -1,0 +1,118 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# TargetNet Global Configuration
+# ─────────────────────────────────────────────────────────────────────────────
+
+project:
+  name: TargetNet
+  version: "1.0.0"
+  description: "AI-Driven End-to-End Drug Discovery Platform"
+  author: "Final-Year CS/Bioinformatics Project"
+
+# ─── Paths ────────────────────────────────────────────────────────────────────
+paths:
+  outputs:      outputs/
+  structures:   outputs/structures/
+  docking:      outputs/docking/
+  compounds:    outputs/compounds/
+  reports:      outputs/reports/
+  logs:         outputs/logs/
+  models:       src/models/checkpoints/
+  data:         data/
+
+# ─── API Endpoints ────────────────────────────────────────────────────────────
+apis:
+  uniprot_base:    "https://rest.uniprot.org/uniprotkb"
+  uniprot_search:  "https://rest.uniprot.org/uniprotkb/search"
+  pubchem_base:    "https://pubchem.ncbi.nlm.nih.gov/rest/pug"
+  zinc20_base:     "https://zinc20.docking.org"
+  string_api:      "https://string-db.org/api"
+  qmean_api:       "https://swissmodel.expasy.org/qmean/api"
+  opentargets_api: "https://api.platform.opentargets.org/api/v4/graphql"
+  chembl_base:     "https://www.ebi.ac.uk/chembl/api/data"
+  admetlab_api:    "https://admetmesh.scbdd.com"
+
+# ─── Docking Parameters ───────────────────────────────────────────────────────
+docking:
+  exhaustiveness:  8           # 8=fast, 16=balanced, 32=accurate
+  num_modes:       10          # number of binding poses
+  energy_range:    3.0         # kcal/mol range from best pose
+  cpu_cores:       4
+  seed:            42
+  box_padding:     5.0         # Angstroms added around pocket centroid
+
+# ─── Compound Retrieval ───────────────────────────────────────────────────────
+compounds:
+  max_per_target:  50000
+  prefilter_top_k: 5000
+
+  zinc_subset:     "drug-like"   # options: in-stock, drug-like, biogenic
+  pubchem_max:     1000
+
+# ─── Lipinski Filters ─────────────────────────────────────────────────────────
+lipinski:
+  mw_max:          500.0
+  logp_max:        5.0
+  hbd_max:         5          # H-bond donors
+  hba_max:         10         # H-bond acceptors
+  rotbonds_max:    10         # Veber filter
+  tpsa_max:        140.0      # Veber filter
+
+# ─── ADMET Hard Cutoffs ───────────────────────────────────────────────────────
+admet:
+  herg_pIC50_max:  6.0        # hERG cardiotoxicity (lower = safer)
+  ames_probability: 0.5       # AMES mutagenicity (lower = safer)
+  caco2_min:       -5.15      # log Papp cm/s (higher = better permeability)
+  logS_min:        -6.0       # aqueous solubility (higher = better)
+  cyp_inhibition_max: 0.5     # CYP3A4 inhibition probability
+
+# ─── GNN Model Parameters ────────────────────────────────────────────────────
+gnn:
+  hidden_dim:      128
+  num_layers:      4
+  dropout:         0.2
+  learning_rate:   1.0e-3
+  batch_size:      64
+  max_epochs:      200
+  patience:        20         # early stopping
+  task:            "regression"  # regression | classification
+
+# ─── Generative Model ─────────────────────────────────────────────────────────
+generative:
+  framework:       "reinvent"   # reinvent | vae | jt-vae
+  num_candidates:  1000
+  top_k_return:    5
+  scoring_weights:
+    docking:       0.40
+    qed:           0.25
+    sa_score:      0.20
+    admet:         0.15
+
+# ─── Ranking Weights ──────────────────────────────────────────────────────────
+ranking:
+  weights:
+    docking:       0.40
+    admet:         0.30
+    gnn:           0.30
+
+# ─── Explainability ───────────────────────────────────────────────────────────
+explainability:
+  enabled:         true
+
+# ─── Structure Prediction ─────────────────────────────────────────────────────
+structure:
+  model:           "esmfold"    # esmfold | openfold | alphafold2
+  plddt_threshold: 70.0         # minimum acceptable pLDDT score
+  recycling_iters: 3            # OpenFold recycling iterations
+  gpu_device:      "cuda:0"
+
+# ─── STRING PPI Network ───────────────────────────────────────────────────────
+ppi:
+  confidence_threshold: 700     # STRING confidence score (0-1000)
+  species:              9606    # 9606 = Homo sapiens
+  max_nodes:            50
+
+# ─── Logging ─────────────────────────────────────────────────────────────────
+logging:
+  level:    "INFO"
+  format:   "{time:YYYY-MM-DD HH:mm:ss} | {level} | {module} | {message}"
+  rotation: "10 MB"

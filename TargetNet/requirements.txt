@@ -1,0 +1,64 @@
+# TargetNet: AI-Driven Drug Discovery Platform
+# Requirements — Python 3.9-3.12 | Windows / Linux / macOS
+#
+# ────────────────────────────────────────────────────────────────────
+# DO NOT install this file directly with:  pip install -r requirements.txt
+# Instead, run the staged installer:       python install.py
+# Or manually follow INSTALL.md
+# ────────────────────────────────────────────────────────────────────
+
+# ─── Stage 1: Core Scientific Stack ──────────────────────────────────
+numpy>=1.24.0
+scipy>=1.10.0
+pandas>=2.0.0
+matplotlib>=3.7.0
+seaborn>=0.12.0
+scikit-learn>=1.3.0
+
+# ─── Stage 2: Utilities & APIs ───────────────────────────────────────
+PyYAML>=6.0
+loguru>=0.7.0
+click>=8.1.0
+pydantic>=2.4.0
+joblib>=1.3.0
+requests>=2.31.0
+aiohttp>=3.9.0
+httpx>=0.25.0
+tqdm>=4.66.0
+lxml>=4.9.0
+xmltodict>=0.13.0
+networkx>=3.1
+
+# ─── Stage 3: Cheminformatics (no torch dep) ─────────────────────────
+rdkit>=2023.3.1
+# openbabel-wheel>=3.1.1   # uncomment if obabel needed (large binary)
+biopython>=1.81
+
+# ─── Stage 4: PyTorch (installed FIRST, before geo extensions) ────────
+# torch and torchvision installed by install.py BEFORE torch-geometric
+torch>=2.1.0
+torchvision>=0.16.0
+
+# ─── Stage 5: PyTorch Geometric (installed via PyG index URL) ─────────
+# torch-geometric, torch-scatter, torch-sparse are installed by
+# install.py using:
+#   pip install torch-geometric
+#   pip install torch-scatter torch-sparse -f https://data.pyg.org/whl/...
+# DO NOT pip install these directly without torch already installed.
+torch-geometric>=2.4.0
+
+# ─── Stage 6: Dashboard & Visualization ──────────────────────────────
+streamlit>=1.28.0
+plotly>=5.15.0
+py3dmol>=2.0.3
+# stmol>=0.0.9           # optional: py3Dmol in Streamlit
+
+# ─── Stage 7: Bioinformatics / Structure ─────────────────────────────
+# fair-esm>=2.0.0        # ESMFold — installed separately (large model)
+# meeko>=0.4.0           # AutoDock ligand prep
+# vina>=1.2.3            # AutoDock Vina Python API
+
+# ─── Stage 8: Optional / Heavy Dependencies ──────────────────────────
+# mordred>=1.2.0         # molecular descriptors
+# captum>=0.7.0          # XAI (requires torch, install after)
+# guacamol>=0.5.5        # generative model benchmarks
